@@ -1,37 +1,31 @@
+CABAL ?= cabal
 GHC ?= ghc
 HLINT ?= hlint
 FOURMOLU ?= fourmolu
-FLAGS := -Wall -Werror -isrc
-MODULES := $(wildcard src/Euler/*.hs)
-SOURCES := $(MODULES) app/Main.hs test/Spec.hs
+CABAL_OPTIONS := --with-compiler="$(GHC)"
 
-.PHONY: run test lint format format-check check repl
+.PHONY: build run test lint format format-check check repl
 
-.build/lab1: app/Main.hs $(MODULES)
-	mkdir -p .build/app
-	$(GHC) $(FLAGS) -odir .build/app -hidir .build/app app/Main.hs -o $@
+build:
+	$(CABAL) build $(CABAL_OPTIONS) exe:fp-lab1
 
-.build/tests: test/Spec.hs $(MODULES)
-	mkdir -p .build/test
-	$(GHC) $(FLAGS) -odir .build/test -hidir .build/test test/Spec.hs -o $@
+run:
+	$(CABAL) run $(CABAL_OPTIONS) exe:fp-lab1
 
-run: .build/lab1
-	.build/lab1
-
-test: .build/lab1 .build/tests
-	.build/tests
-	cd python && PYTHONDONTWRITEBYTECODE=1 python3 -m unittest -v
+test: build
+	$(CABAL) test $(CABAL_OPTIONS) --test-show-details=failures test:fp-lab1-test
+	cd python && python3 -B -m unittest
 
 lint:
 	$(HLINT) src app test
 
 format:
-	$(FOURMOLU) --mode inplace $(SOURCES)
+	$(FOURMOLU) --mode inplace src app test
 
 format-check:
-	$(FOURMOLU) --mode check $(SOURCES)
+	$(FOURMOLU) --mode check src app test
 
 check: format-check lint test
 
 repl:
-	$(GHC) --interactive -isrc $(MODULES)
+	$(CABAL) repl $(CABAL_OPTIONS) lib:fp-lab1

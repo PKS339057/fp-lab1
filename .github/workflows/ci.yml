@@ -1,22 +1,24 @@
 name: CI
 
-on: [push, pull_request]
+on: push
+
+permissions:
+  contents: read
 
 jobs:
   lab1:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: haskell-actions/setup@v2
-        with:
-          ghc-version: "9.6.7"
-      - name: HLint 3.8 и Fourmolu 0.19.0.1 (те же версии, что локально)
+      - uses: actions/checkout@v7
+      - name: GHC 9.14.1 & Cabal 3.16.0.0
         run: |
-          mkdir -p "$HOME/hlint" "$HOME/bin"
-          curl -fsSL https://github.com/ndmitchell/hlint/releases/download/v3.8/hlint-3.8-x86_64-linux.tar.gz | tar -xz -C "$HOME/hlint" --strip-components=1
-          curl -fsSL -o "$HOME/bin/fourmolu" https://github.com/fourmolu/fourmolu/releases/download/v0.19.0.1/fourmolu-0.19.0.1-linux-x86_64
-          chmod +x "$HOME/bin/fourmolu"
-          echo "$HOME/hlint" >> "$GITHUB_PATH"
-          echo "$HOME/bin" >> "$GITHUB_PATH"
+          ghcup install ghc 9.14.1 --set
+          ghcup install cabal 3.16.0.0 --set
+          cabal update
+      - name: HLint 3.10 & Fourmolu 0.21.0.0 (те же версии, что локально)
+        run: |
+          ghcup config add-release-channel https://raw.githubusercontent.com/haskell/ghcup-metadata/87af203005b260ee66891efe5ffcc8f1dfd02056/ghcup-3rdparty-0.1.0.yaml
+          ghcup install hlint 3.10 --set
+          ghcup install fourmolu 0.21.0.0 --set
       - name: make check
-        run: make check GHC=ghc HLINT=hlint FOURMOLU=fourmolu
+        run: make check CABAL=cabal GHC=ghc HLINT=hlint FOURMOLU=fourmolu

@@ -1,0 +1,27 @@
+cabal-version: 3.16
+name: fp-lab1
+version: 0.1.0.0
+
+common defaults
+  default-language: GHC2024
+  ghc-options: -Wall -Werror
+  build-depends: base >= 4.22 && < 4.23
+
+library
+  import: defaults
+  hs-source-dirs: src
+  exposed-modules:
+    Euler.Problem06
+    Euler.Problem15
+
+executable fp-lab1
+  import: defaults
+  hs-source-dirs: app
+  main-is: Main.hs
+  build-depends: fp-lab1
+
+test-suite fp-lab1-test
+  import: defaults
+  hs-source-dirs: test
+  main-is: Spec.hs
+  build-depends: fp-lab1
