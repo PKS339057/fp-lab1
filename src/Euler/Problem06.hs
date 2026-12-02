@@ -9,8 +9,6 @@ module Euler.Problem06 (
   variants,
 ) where
 
-import Data.List (foldl')
-
 -- | Хвостовая рекурсия с аккумуляторами
 sumSquareTail :: Integer -> Integer
 sumSquareTail n = go 1 0 0

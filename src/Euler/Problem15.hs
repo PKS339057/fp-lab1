@@ -9,8 +9,6 @@ module Euler.Problem15 (
   variants,
 ) where
 
-import Data.List (foldl')
-
 -- | Хвостовая рекурсия с аккумуляторами
 pathsTail :: Integer -> Integer
 pathsTail n = go 1 1 1

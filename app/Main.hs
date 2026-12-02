@@ -1,7 +1,7 @@
 module Main (main) where
 
-import qualified Euler.Problem06 as P06
-import qualified Euler.Problem15 as P15
+import Euler.Problem06 qualified as P06
+import Euler.Problem15 qualified as P15
 
 main :: IO ()
 main = do
